@@ -130,6 +130,7 @@ Nova.setSetting("networking_http_whitelistdomains", {
 	"api.gmod-integration.com",
 	"gmod.express",
 	"api.abuseipdb.com",
+	"api.ip2location.io",
 }, true, true, nil, true)
 
 Nova.setSetting("networking_fetch_overwrite", false, true, true)
@@ -144,9 +145,10 @@ Nova.setSetting("networking_post_blockunsafe", false, true, true, nil, true)
 	VPN
 ===============================*/
 
-Nova.setSetting("networking_vpn_provider", "ipqualityscore", true, true, {"ipqualityscore", "abuseipdb"})
+Nova.setSetting("networking_vpn_provider", "ipqualityscore", true, true, {"ipqualityscore", "abuseipdb", "ip2locationio"})
 Nova.setSetting("networking_vpn_apikey", "", true, true, nil, false, {key = "networking_vpn_provider", value = "ipqualityscore"})
 Nova.setSetting("networking_vpn_abuseipdb_apikey", "", true, true, nil, false, {key = "networking_vpn_provider", value = "abuseipdb"})
+Nova.setSetting("networking_vpn_ip2locationio_apikey", "", true, true, nil, false, {key = "networking_vpn_provider", value = "ip2locationio"})
 Nova.setSetting("networking_vpn_dump", true, true, true, nil, true)
 
 Nova.setSetting("networking_vpn_vpn-action", "ask", true, true, {"kick", "ban", "notify", "ask", "nothing"})

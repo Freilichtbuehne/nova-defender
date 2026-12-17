@@ -54,6 +54,57 @@ Nova.queryIPScore = function(ip, ply, callback)
     )
 end
 
+// IP2Location.io works without an API key (1,000 lookups per day), a free key allows 50,000 lookups per month.
+// On the free plan is_proxy covers public proxies, web proxies and Tor exit nodes, VPN detection needs a paid plan.
+Nova.queryIP2LocationIO = function(ip, ply, callback)
+    Nova.log("d", string.format("Starting IP2Location.io lookup for %s", ip))
+
+    local cacheTTL = 86400 // 24h
+    if ipCache[ip] and ipCacheTime[ip] and os.time() - ipCacheTime[ip] < cacheTTL and ipCache[ip].provider == "ip2locationio" then
+        if isfunction(callback) then callback(ipCache[ip]) end
+        return
+    elseif ipCache[ip] then
+        ipCache[ip] = nil
+        ipCacheTime[ip] = nil
+    end
+
+    local headers = {}
+    local apiKey = Nova.getSetting("networking_vpn_ip2locationio_apikey", "")
+    if apiKey != "" then
+        headers["Authorization"] = "Bearer " .. apiKey
+    end
+
+    local url = "https://api.ip2location.io/?ip=" .. ip
+    http.Fetch(url,
+        function(json)
+            local data = util.JSONToTable(json or "")
+            if not data or data.error or not data.ip then
+                local message = data and data.error and data.error.error_message or "invalid response"
+                Nova.log("e", string.format("IP2Location.io lookup failed: %q | URL: %q", tostring(message), url))
+                if isfunction(callback) then callback(nil) end
+                return
+            end
+            // same field names as the other providers, so the ASN whitelist and the player menu work
+            data.provider = "ip2locationio"
+            data.ASN = data.asn
+            data.ISP = data.as
+            data.region = data.region_name
+            ipCache[ip] = data
+            ipCacheTime[ip] = os.time()
+            if isfunction(callback) then callback(data) end
+            if Nova.getSetting("networking_vpn_dump", false) then
+                Nova.log("d", string.format("Dumping IP address info for %s", Nova.playerName(ply)))
+                PrintTable(ipCache[ip])
+            end
+        end,
+        function(err)
+            Nova.log("e", string.format("IP2Location.io lookup failed: %q | URL: %q", err or "", url))
+            if isfunction(callback) then callback(nil) end
+        end,
+        headers
+    )
+end
+
 Nova.registerAction("networking_vpn", "networking_vpn_vpn-action", {
     ["add"] = function(ply, info)
         Nova.addDetection(ply, "networking_vpn", Nova.lang("notify_networking_vpn", Nova.playerName(ply), info))
@@ -325,6 +376,17 @@ local function CheckVPN(ply)
                 local vpnInfoString = string.format("IP: %s, Country: %s, ISP: %s, ASN: %s", tostring(ip), tostring(countryCode), tostring(data.isp or "?"), tostring(asn or "?"))
                 HandleCountryCheck(countryCode, isVPN, isKnownASN, countryInfoString, vpnInfoString)
             end)
+        end)
+    elseif provider == "ip2locationio" then
+        Nova.queryIP2LocationIO(ip, ply, function(data)
+            if not data then return end
+
+            local isVPN = data.is_proxy or false
+            local isKnownASN = table.HasValue(Nova.getSetting("networking_vpn_whitelist_asns", {}), tostring(data.ASN)) or false
+
+            local countryInfoString = string.format("IP: %s, Country: %s, ISP: %q", tostring(ip), tostring(data.country_code), tostring(data.ISP))
+            local vpnInfoString = string.format("IP: %s, Country: %s, ISP: %q, ASN: %q, Region: %s", tostring(ip), tostring(data.country_code), tostring(data.ISP), tostring(data.ASN), tostring(data.region))
+            HandleCountryCheck(data.country_code, isVPN, isKnownASN, countryInfoString, vpnInfoString)
         end)
     else
         Nova.queryIPScore(ip, ply, function(data)

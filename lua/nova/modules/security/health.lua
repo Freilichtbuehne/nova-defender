@@ -182,6 +182,14 @@ local healthChecks = {
                 }
             end
 
+            // IP2Location.io also works without an API key
+            if provider == "ip2locationio" then
+                return {
+                    ["impacted"] = false,
+                    ["list"] = {},
+                }
+            end
+
             local apiKey = Nova.getSetting("networking_vpn_apikey", "")
             local impacted = apiKey == "" or string.len(apiKey) < 32
             return {
