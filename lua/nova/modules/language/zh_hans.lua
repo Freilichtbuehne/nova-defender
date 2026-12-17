@@ -56,6 +56,7 @@ local phrases = {
     ["networking_vpn_whitelist_asns"] = "白名单ASN号码（用于识别互联网服务提供商的数字）。可能发生的情况是，API错误地检测到VPN连接。因此，已知的ISP被列入白名单。从'https://ipinfo.io/countries'获取它们。或者，您可以在“玩家”标签页中看到每个连接客户端的ASN。",
     ["networking_vpn_provider"] = "VPN/代理检测提供商：\n选择用于IP分析的服务。IPQualityScore需要API密钥（提供免费层级）。AbuseIPDB是免费替代方案。",
     ["networking_vpn_abuseipdb_apikey"] = "AbuseIPDB API密钥：\n使用AbuseIPDB作为VPN/代理检测提供商时需要。在https://www.abuseipdb.com/register注册并在https://www.abuseipdb.com/account/api获取密钥。",
+    ["networking_vpn_ip2locationio_apikey"] = "IP2Location.io API密钥（可选）：\n不使用密钥时，IP2Location.io每天允许1,000次查询。在 https://www.ip2location.io/sign-up 获取免费密钥后，每月可查询50,000次。免费套餐可检测公共代理、网页代理和Tor出口节点。VPN检测需要付费套餐。",
     ["networking_vpn_abuseipdb_confidence_threshold"] = "AbuseIPDB 可信度阈值：\n可信度分数等于或高于此值的IP被视为威胁。默认值：75。",
     ["networking_vpn_abuseipdb_max_age"] = "AbuseIPDB 最大天数：\n用于可信度分数的滥用报告的最大天数。默认值：90天。",
     ["networking_vpn_abuseipdb_autokick_enabled"] = "高可信度分数时自动踢出：\nIP可信度分数达到或超过阈值的玩家立即被踢出。这会绕过常规VPN操作。",

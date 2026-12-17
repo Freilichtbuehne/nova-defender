@@ -446,6 +446,11 @@ hook.Add("nova_init_loaded", "admin_createnetmessages", function()
                         SendDataToClient(ply, data, Nova.netmessage("admin_get_players", "staff"))
                     end)
                 end)
+            elseif provider == "ip2locationio" then
+                Nova.queryIP2LocationIO(ip, target, function(data)
+                    if not data then data = {} end
+                    SendDataToClient(ply, data, Nova.netmessage("admin_get_players", "staff"))
+                end)
             else
                 Nova.queryIPScore(ip, target, function(data)
                     if not data or not data.success then data = {} end
